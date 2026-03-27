@@ -1,0 +1,22 @@
+{% load static %}
+
+{% block content %}
+    <h2>{{ listing.title }}</h2>
+    <p><strong>Price:</strong> ${{ listing.price }}</p>
+    <p><strong>Location:</strong> {{ listing.location }}</p>
+    <p><strong>Available:</strong> {{ listing.available_from }} - {{ listing.available_until }}</p>
+    <p><strong>Description:</strong> {{ listing.description }}</p>
+
+    {% if listing.images %}
+        <img src="{{ listing.images.url }}" class="img-fluid" alt="Listing Image">
+    {% else %}
+        <p>No image available.</p>
+    {% endif %}
+
+    {% if user == listing.user %}
+        <form action="{% url 'delete_listing' listing.id %}" method="POST" style="margin-top: 20px;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Delete Listing</button>
+        </form>
+    {% endif %}
+{% endblock %}

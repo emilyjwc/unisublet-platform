@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h2>Reply to Message</h2>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">From: {{ parent_message.sender.username }}</h5>
+            <p class="card-text">{{ parent_message.content }}</p>
+            <p class="text-muted"><small>Sent on: {{ parent_message.timestamp }}</small></p>
+        </div>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Send Reply</button>
+    </form>
+
+    <a href="{% url 'messages_list' %}" class="btn btn-secondary mt-3">Back to Messages</a>
+{% endblock %}

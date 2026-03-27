@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h2>Inbox</h2>
+    {% if received_messages %}
+        <ul class="list-group">
+            {% for msg in received_messages %}
+                <li class="list-group-item">
+                    <strong>From:</strong> {{ msg.sender.username }}<br>
+                    <strong>Listing:</strong>
+                    <a href="{% url 'listing_detail' msg.listing.id %}">
+                        {{ msg.listing.title }}
+                    </a><br>
+                    <strong>Message:</strong> {{ msg.content }}<br>
+                    <small>Sent on: {{ msg.timestamp }}</small>
+
+                    <!-- View / Reply / Delete -->
+                    <a href="{% url 'message_detail' msg.id %}" class="btn btn-sm btn-secondary mt-2">View</a>
+                    <a href="{% url 'reply_message' msg.id %}" class="btn btn-sm btn-primary mt-2">Reply</a>
+                    <form action="{% url 'delete_message' msg.id %}" method="POST" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger mt-2">Delete</button>
+                    </form>
+
+                    {% if msg.replies.all %}
+                        <ul class="mt-2">
+                            {% for reply in msg.replies.all %}
+                                <li class="text-muted">
+                                    <strong>{{ reply.sender.username }}</strong>: {{ reply.content }}
+                                    <br><small>Sent on {{ reply.timestamp }}</small>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No messages received.</p>
+    {% endif %}
+
+    <h2 class="mt-4">Sent Messages</h2>
+    {% if sent_messages %}
+        <ul class="list-group">
+            {% for msg in sent_messages %}
+                <li class="list-group-item">
+                    <strong>To:</strong> {{ msg.receiver.username }}<br>
+                    <strong>Listing:</strong>
+                    <a href="{% url 'listing_detail' msg.listing.id %}">
+                        {{ msg.listing.title }}
+                    </a><br>
+                    <strong>Message:</strong> {{ msg.content }}<br>
+                    <small>Sent on: {{ msg.timestamp }}</small><br>
+
+                    <!-- Delete button -->
+                    <form action="{% url 'delete_message' msg.id %}" method="POST" class="d-inline mt-2">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">🗑 Delete</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No messages sent.</p>
+    {% endif %}
+{% endblock %}

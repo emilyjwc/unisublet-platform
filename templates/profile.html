@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <style>
+        .profile-pic-hover {
+            transition: transform 0.3s ease;
+        }
+
+        .profile-pic-hover:hover {
+            transform: scale(1.08);
+        }
+
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        #enlarged-pic {
+            max-width: 200px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 10000;
+            margin-bottom: 15px;
+        }
+
+        #minesweeper-canvas {
+            display: none;
+            background-color: #fff;
+            border: 2px solid #ccc;
+            z-index: 10001;
+        }
+
+        .rules-text {
+            color: white;
+            text-align: center;
+            font-size: 16px;
+            margin-bottom: 12px;
+            max-width: 90%;
+            z-index: 10000;
+        }
+
+        #restart-btn {
+            margin-top: 10px;
+            z-index: 10002;
+            display: none;
+        }
+
+        #mine-count-display {
+            color: white;
+            margin-bottom: 10px;
+            font-size: 16px;
+            z-index: 10001;
+        }
+    </style>
+
+    <div class="container mt-5">
+        <div class="card shadow-sm p-4">
+            <div class="row align-items-center">
+                <div class="col-md-3 text-center">
+                    <img src="{{ user_profile.get_profile_picture }}" class="rounded-circle img-fluid profile-pic-hover"
+                         style="width: 120px; height: 120px; object-fit: cover; cursor: pointer;"
+                         alt="Profile Picture" onclick="openOverlay()">
+                </div>
+                <div class="col-md-9">
+                    <h3 class="text-primary mb-1">{{ user_profile.user.username }}</h3>
+                    {% if request.user.profileverification.is_verified %}
+                        <span class="badge bg-success mb-2" style="cursor: pointer;" data-bs-toggle="modal"
+                              data-bs-target="#idModal">
+            ✅ Verified (View ID)
+          </span>
+                    {% elif request.user.profileverification.uploaded_id %}
+                        <span class="badge bg-secondary mb-2" style="cursor: pointer;" data-bs-toggle="modal"
+                              data-bs-target="#idModal">
+            ⏳ Pending Verification (View ID)
+          </span>
+                    {% else %}
+                        <div class="mb-2">
+                            <a href="{% url 'upload_verification' %}" class="btn btn-sm btn-outline-warning">🪪 Verify
+                                Your Identity</a>
+                            <p class="text-muted mb-0" style="font-size: 0.9rem;">Your document will be reviewed by an
+                                admin before approval.</p>
+                        </div>
+                    {% endif %}
+
+
+                    {% if user_profile.user.email %}
+                        <p><strong>Email:</strong> {{ user_profile.user.email }}</p>{% endif %}
+                    {% if user_profile.university %}
+                        <p><strong>University:</strong> {{ user_profile.university }}</p>{% endif %}
+                    {% if user_profile.bio %}<p><strong>Bio:</strong> {{ user_profile.bio }}</p>{% endif %}
+                    {% if user_profile.contact_info %}
+                        <p><strong>Contact:</strong> <a
+                                href="tel:{{ user_profile.contact_info }}">{{ user_profile.contact_info }}</a></p>
+                    {% endif %}
+
+                    <a href="{% url 'edit_profile' %}" class="btn btn-outline-primary mt-2">Edit Profile</a>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'home' %}" class="btn btn-secondary">← Back to Home</a>
+        </div>
+    </div>
+
+    <div id="overlay" onclick="closeOverlay(event)">
+        <div class="rules-text">🕹️ Click the profile picture to start Minesweeper!<br>
+            Left click (or single finger tap) to reveal. Right click (or two finger tap) to flag.<br>
+            Numbers show how many mines are around. Avoid the 💣!<br>
+            Press any empty area to exit overlay.
+        </div>
+        <div id="mine-count-display"></div>
+        <img id="enlarged-pic" src="{{ user_profile.get_profile_picture }}" alt="Large Profile"
+             onclick="startGame(event)">
+        <canvas id="minesweeper-canvas" width="300" height="300"></canvas>
+        <button id="restart-btn" class="btn btn-light btn-sm" onclick="startGame(event)">🔄 Restart</button>
+    </div>
+    <div class="modal fade" id="idModal" tabindex="-1" aria-labelledby="idModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="idModalLabel">Uploaded ID Document</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    {% if request.user.profileverification.uploaded_id %}
+                        <img src="{{ request.user.profileverification.uploaded_id.url }}" alt="Uploaded ID"
+                             class="img-fluid rounded shadow">
+                    {% else %}
+                        <p class="text-muted">No ID document uploaded.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        let mineCountDisplay = document.getElementById('mine-count-display');
+        let restartBtn = document.getElementById('restart-btn');
+
+        function openOverlay() {
+            document.getElementById('overlay').style.display = 'flex';
+        }
+
+        function closeOverlay(event) {
+            if (event.target.id === 'overlay') {
+                document.getElementById('overlay').style.display = 'none';
+                document.getElementById('minesweeper-canvas').style.display = 'none';
+                restartBtn.style.display = 'none';
+                mineCountDisplay.innerText = '';
+            }
+        }
+
+        function startGame(event) {
+            event.stopPropagation();
+            const canvas = document.getElementById('minesweeper-canvas');
+            canvas.style.display = 'block';
+            restartBtn.style.display = 'inline-block';
+            const ctx = canvas.getContext('2d');
+            const size = 10, cell = 30, mines = 10;
+            let grid = [], revealed = [], flagged = [], gameOver = false;
+
+            function resetDisplay() {
+                canvas.style.display = 'none';
+                restartBtn.style.display = 'none';
+                mineCountDisplay.innerText = '';
+            }
+
+            mineCountDisplay.innerText = `🚩 Mines Remaining: ${mines}`;
+
+            for (let i = 0; i < size; i++) {
+                grid[i] = [];
+                revealed[i] = [];
+                flagged[i] = [];
+                for (let j = 0; j < size; j++) {
+                    grid[i][j] = 0;
+                    revealed[i][j] = false;
+                    flagged[i][j] = false;
+                }
+            }
+
+            let placed = 0;
+            while (placed < mines) {
+                const x = Math.floor(Math.random() * size);
+                const y = Math.floor(Math.random() * size);
+                if (grid[x][y] === 0) {
+                    grid[x][y] = '💣';
+                    placed++;
+                }
+            }
+
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    if (grid[y][x] === '💣') continue;
+                    let count = 0;
+                    for (let dy = -1; dy <= 1; dy++) {
+                        for (let dx = -1; dx <= 1; dx++) {
+                            if (y + dy >= 0 && y + dy < size && x + dx >= 0 && x + dx < size) {
+                                if (grid[y + dy][x + dx] === '💣') count++;
+                            }
+                        }
+                    }
+                    grid[y][x] = count;
+                }
+            }
+
+            function revealSafe(y, x) {
+                if (y < 0 || x < 0 || y >= size || x >= size || revealed[y][x] || flagged[y][x]) return;
+                revealed[y][x] = true;
+                if (grid[y][x] === 0) {
+                    for (let dy = -1; dy <= 1; dy++) {
+                        for (let dx = -1; dx <= 1; dx++) {
+                            revealSafe(y + dy, x + dx);
+                        }
+                    }
+                }
+            }
+
+            function drawBoard() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let remaining = mines;
+                let allCleared = true;
+                let allFlagsCorrect = true;
+
+                for (let i = 0; i < size; i++) {
+                    for (let j = 0; j < size; j++) {
+                        if (flagged[i][j]) remaining--;
+                        if (!revealed[i][j] && grid[i][j] !== '💣') allCleared = false;
+                        if (flagged[i][j] && grid[i][j] !== '💣') allFlagsCorrect = false;
+
+                        ctx.fillStyle = revealed[i][j] ? '#eee' : '#bbb';
+                        ctx.fillRect(j * cell, i * cell, cell, cell);
+                        ctx.strokeStyle = '#999';
+                        ctx.strokeRect(j * cell, i * cell, cell, cell);
+
+                        if (flagged[i][j]) {
+                            ctx.fillStyle = 'red';
+                            ctx.font = '20px Arial';
+                            ctx.fillText('🚩', j * cell + 6, i * cell + 24);
+                        } else if (revealed[i][j]) {
+                            if (grid[i][j] === '💣') {
+                                ctx.fillStyle = 'black';
+                                ctx.fillText('💣', j * cell + 6, i * cell + 24);
+                            } else if (grid[i][j] > 0) {
+                                const colors = ['blue', 'green', 'red', 'navy', 'brown', 'turquoise', 'black', 'gray'];
+                                ctx.fillStyle = colors[grid[i][j] - 1];
+                                ctx.font = '18px Arial';
+                                ctx.fillText(grid[i][j], j * cell + 10, i * cell + 22);
+                            }
+                        }
+                    }
+                }
+
+                mineCountDisplay.innerText = `🚩 Mines Remaining: ${remaining}`;
+
+                if (allCleared || (remaining === 0 && allFlagsCorrect)) {
+                    alert('🎉 You Win!');
+                    gameOver = true;
+                    resetDisplay();
+                }
+            }
+
+            canvas.addEventListener('contextmenu', function (e) {
+                e.preventDefault();
+                if (gameOver) return;
+                const rect = canvas.getBoundingClientRect();
+                const x = Math.floor((e.clientX - rect.left) / cell);
+                const y = Math.floor((e.clientY - rect.top) / cell);
+                if (!revealed[y][x]) flagged[y][x] = !flagged[y][x];
+                drawBoard();
+            });
+
+            canvas.addEventListener('click', function (e) {
+                if (gameOver) return;
+                const rect = canvas.getBoundingClientRect();
+                const x = Math.floor((e.clientX - rect.left) / cell);
+                const y = Math.floor((e.clientY - rect.top) / cell);
+                if (flagged[y][x]) return;
+                if (grid[y][x] === '💣') {
+                    revealed[y][x] = true;
+                    for (let i = 0; i < size; i++) {
+                        for (let j = 0; j < size; j++) {
+                            if (grid[i][j] === '💣') revealed[i][j] = true;
+                        }
+                    }
+                    drawBoard();
+                    alert('💥 Boom! Game Over.');
+                    gameOver = true;
+                    resetDisplay();
+                } else {
+                    revealSafe(y, x);
+                    drawBoard();
+                }
+            });
+
+            drawBoard();
+        }
+    </script>
+{% endblock %}

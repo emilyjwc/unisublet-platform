@@ -1,0 +1,19 @@
+<!-- inbox.html - User Messages Inbox -->
+{% extends 'base.html' %}
+
+{% block content %}
+    <h2>Inbox</h2>
+    <ul>
+        {% for message in messages %}
+            <li>
+                <strong>From:</strong> {{ message.sender.username }} <br>
+                <strong>Listing:</strong> <a
+                    href="{% url 'listing_detail' message.listing.id %}">{{ message.listing.title }}</a> <br>
+                <p>{{ message.content }}</p>
+                <small>Sent on: {{ message.timestamp }}</small>
+            </li>
+        {% empty %}
+            <p>No messages yet.</p>
+        {% endfor %}
+    </ul>
+{% endblock %}

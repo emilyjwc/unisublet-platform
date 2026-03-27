@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+    <style>
+        .profile-pic-hover {
+            transition: transform 0.3s ease;
+        }
+
+        .profile-pic-hover:hover {
+            transform: scale(1.08);
+        }
+    </style>
+
+    <div class="container mt-5">
+        <div class="card mx-auto shadow-sm p-4" style="max-width: 500px;">
+            <div class="text-center">
+                <!-- ✅ Profile Image with Modal -->
+                <img src="{{ user_profile.get_profile_picture }}"
+                     class="rounded-circle mb-3 profile-pic-hover"
+                     alt="Profile Picture"
+                     width="120" height="120"
+                     style="object-fit: cover; cursor: pointer;"
+                     data-bs-toggle="modal" data-bs-target="#profileModal">
+
+                <h3 class="text-primary mb-1">{{ user_profile.user.username }}</h3>
+
+                {% if user_profile.university %}
+                    <p><strong>University:</strong> {{ user_profile.university }}</p>
+                {% endif %}
+                {% if user_profile.bio %}
+                    <p class="text-muted">{{ user_profile.bio }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ Modal for Enlarged Profile Picture -->
+    <div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body p-0">
+                    <img src="{{ user_profile.get_profile_picture }}" class="img-fluid w-100"
+                         alt="Full Profile Picture">
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

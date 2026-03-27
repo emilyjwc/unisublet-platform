@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="container mt-4">
+        <div class="row">
+            <!-- 🏠 Left: Listing Info -->
+            <div class="col-md-8">
+                <div class="card shadow-sm p-4">
+                    {% if listing.images.all %}
+                        <div id="listingCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
+                            <div class="carousel-inner">
+                                {% for img in listing.images.all %}
+                                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                        <img src="{{ img.image.url }}" class="d-block w-100 rounded"
+                                             alt="Listing Image">
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <button class="carousel-control-prev" type="button" data-bs-target="#listingCarousel"
+                                    data-bs-slide="prev">
+                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Previous</span>
+                            </button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#listingCarousel"
+                                    data-bs-slide="next">
+                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Next</span>
+                            </button>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center">No images available.</p>
+                    {% endif %}
+
+                    <h2 class="text-primary">{{ listing.title }}</h2>
+                    <p><strong>Posted by:</strong>
+                        {% if listing.user and listing.user.username %}
+                            <a href="{% url 'view_user_profile' listing.user.username %}">{{ listing.user.username }}</a>
+                        {% else %}
+                            <span class="text-muted">Unknown</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Price:</strong> <span class="text-success fw-bold">${{ listing.price }}</span></p>
+                    <p><strong>Address:</strong>
+                        <a href="https://www.google.com/maps/search/?q={{ listing.address|urlencode }} {{ listing.location|urlencode }}"
+                           target="_blank">
+                            {{ listing.address }}
+                        </a>
+                    </p>
+                    <p><strong>Available:</strong> {{ listing.available_from }} - {{ listing.available_until }}</p>
+                    <p><strong>Description:</strong> {{ listing.description }}</p>
+                    <a href="{% url 'compare_prices' listing.id %}" class="btn btn-outline-primary">Compare Prices</a>
+
+                    <!-- ✅ Action Buttons -->
+                    <div class="mt-4 d-flex flex-wrap gap-2">
+                        {% if request.user.is_authenticated %}
+                            {% if request.user != listing.user %}
+                                <a href="{% url 'apply_listing' listing.id %}" class="btn btn-primary">Apply</a>
+                                <a href="{% url 'send_message' listing.id %}" class="btn btn-success">Message</a>
+
+                                <!-- save/ unsave -->
+                                {% if is_saved %}
+                                    <form method="post" action="{% url 'unsave_listing' listing.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-warning">Unsave</button>
+                                    </form>
+                                {% else %}
+                                    <form method="post" action="{% url 'save_listing' listing.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-warning">Save</button>
+                                    </form>
+                                {% endif %}
+                            {% else %}
+                                <a href="{% url 'listing_applications' listing.id %}" class="btn btn-info">View
+                                    Applications</a>
+                                <form action="{% url 'delete_listing' listing.id %}" method="POST" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger">Deactivate</button>
+                                </form>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'login' %}" class="btn btn-outline-primary">Login to Apply or Message</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- 💬 Right：Reviews -->
+            <div class="col-md-4">
+                <div class="card shadow-sm p-3">
+                    <h4 class="mb-3">Reviews</h4>
+                    {% if listing.review_set.all %}
+                        <ul class="list-group">
+                            {% for review in listing.review_set.all %}
+                                <li class="list-group-item">
+                                    {% if review.reviewer and review.reviewer.username %}
+                                        <strong><a href="{% url 'view_user_profile' review.reviewer.username %}"
+                                                   class="review-username-link">
+                                            {{ review.reviewer.username }}
+                                        </a></strong>
+                                    {% else %}
+                                        <strong class="text-muted">Unknown user</strong>
+                                    {% endif %}
+                                    : {{ review.comment }}<br>
+                                    <span class="text-warning">★ {{ review.rating }}/5</span>
+                                    <br><small class="text-muted">Reviewed on {{ review.date }}</small>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted">No reviews yet.</p>
+                    {% endif %}
+
+                    <!-- ✅ Submit Review -->
+                    {% if request.user.is_authenticated and request.user != listing.user %}
+                        <form action="{% url 'submit_review' listing.id %}" method="POST" class="mt-3">
+                            {% csrf_token %}
+                            <label for="rating">Rating:</label>
+                            <select name="rating" class="form-select w-auto d-inline" required>
+                                <option value="5">⭐⭐⭐⭐⭐</option>
+                                <option value="4">⭐⭐⭐⭐</option>
+                                <option value="3">⭐⭐⭐</option>
+                                <option value="2">⭐⭐</option>
+                                <option value="1">⭐</option>
+                            </select>
+                            <br>
+                            <label for="comment">Comment:</label>
+                            <textarea name="comment" class="form-control" required></textarea>
+                            <button type="submit" class="btn btn-primary mt-2">Submit Review</button>
+                        </form>
+                    {% elif not request.user.is_authenticated %}
+                        <p><a href="{% url 'login' %}" class="btn btn-outline-primary mt-2">Login to Submit a Review</a>
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 🔙 Back Button -->
+        <div class="text-center mt-4">
+            <a href="{% url 'home' %}" class="btn btn-secondary">← Back to Home</a>
+        </div>
+    </div>
+{% endblock %}

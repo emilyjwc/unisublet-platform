@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+    <h2>Applications for {{ listing.title }}</h2>
+    {% if applications %}
+        <ul class="list-group">
+            {% for application in applications %}
+                <li class="list-group-item">
+                    <strong>{{ application.user.username }}</strong> -
+                    <span class="badge bg-secondary">{{ application.status }}</span>
+                    <br>
+                    <small>Applied on {{ application.applied_on }}</small>
+                    <p>{{ application.message }}</p>
+
+                    <a href="{% url 'view_application' application.id %}" class="btn btn-link">View Full Application</a>
+
+                    {% if request.user == listing.user %}  <!-- ✅ 只有房東可以更改 -->
+                        <form method="POST" action="{% url 'update_application_status' application.id %}">
+                            {% csrf_token %}
+                            <select name="status" class="form-select">
+                                <option value="Pending" {% if application.status == "Pending" %}selected{% endif %}>
+                                    Pending
+                                </option>
+                                <option value="Accepted" {% if application.status == "Accepted" %}selected{% endif %}>
+                                    Accepted
+                                </option>
+                                <option value="Rejected" {% if application.status == "Rejected" %}selected{% endif %}>
+                                    Rejected
+                                </option>
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No applications yet.</p>
+    {% endif %}
+    <a href="{% url 'listing_detail' listing.id %}" class="btn btn-secondary mt-3">Back to Listing</a>
+{% endblock %}

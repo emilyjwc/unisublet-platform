@@ -1,0 +1,22 @@
+<!-- search_results.html -->
+
+<form method="get" action="{% url 'search_listings' %}">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search listings...">
+    <input type="number" name="price" placeholder="Max Price">
+    <button type="submit">Search</button>
+</form>
+
+{% if listings %}
+    <h2>Search Results:</h2>
+    <ul>
+        {% for listing in listings %}
+            <li>
+                <a href="{% url 'listing_detail' listing.id %}">{{ listing.title }}</a>
+                - ${{ listing.price }} <br>
+                Location: {{ listing.location }}
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No results found.</p>
+{% endif %}

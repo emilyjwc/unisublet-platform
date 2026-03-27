@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h2>My Listings</h2>
+    {% if listings %}
+        <ul class="list-group">
+            {% for listing in listings %}
+                <li class="list-group-item">
+                    <strong>{{ listing.title }}</strong> -
+                    <span class="text-success">${{ listing.price }}</span>
+                    <br>
+                    <small>Posted on {{ listing.posted_on }}</small>
+                    <br>
+                    <a href="{% url 'listing_detail' listing.id %}" class="btn btn-primary btn-sm mt-2">View Listing</a>
+                    <a href="{% url 'listing_applications' listing.id %}" class="btn btn-info btn-sm mt-2">View
+                        Applications</a>
+                    <a href="{% url 'edit_listing' listing.id %}" class="btn btn-warning btn-sm mt-2">Edit</a>
+                    <form method="POST" action="{% url 'delete_listing' listing.id %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm mt-2">Deactivate</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>You haven't posted any listings yet.</p>
+        <a href="{% url 'create_listing' %}" class="btn btn-success">Post a Listing</a>
+    {% endif %}
+{% endblock %}

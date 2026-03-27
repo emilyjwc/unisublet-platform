@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+    <div class="container mt-4">
+        <h2 class="text-center">Available Subleases</h2>
+
+        <!-- Searching List -->
+        <form method="get" action="{% url 'search_listings' %}" class="mb-4">
+            <div class="input-group">
+                <input type="text" name="q" class="form-control" placeholder="Search by title..."
+                       value="{{ request.GET.q }}">
+                <input type="number" name="price" class="form-control" placeholder="Max Price"
+                       value="{{ request.GET.price }}">
+                <input type="number" name="lease_duration_min_days" class="form-control"
+                       placeholder="Min Lease Duration (days)" value="{{ request.GET.lease_duration_min_days }}">
+                <button class="btn btn-primary" type="submit">Search</button>
+
+                {% if request.GET.q or request.GET.price or request.GET.lease_duration_min_days %}
+                    <a href="{% url 'search_listings' %}" class="btn btn-secondary ml-2">Clear Search</a>
+                {% endif %}
+            </div>
+        </form>
+
+
+        {% if user.is_authenticated %}
+            <a href="{% url 'create_listing' %}" class="btn btn-primary mb-3">Post a Listing</a>
+        {% endif %}
+
+        <div class="row">
+            {% for listing in listings %}
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow-sm h-100">
+                        {% if listing.images.all %}
+                            <div id="carousel-{{ listing.id }}" class="carousel slide" data-bs-ride="carousel">
+                                <div class="carousel-inner">
+                                    {% for img in listing.images.all %}
+                                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                            <img src="{{ img.image.url }}" class="d-block w-100"
+                                                 alt="Image for {{ listing.title }}"
+                                                 style="height: 200px; object-fit: cover;">
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                {% if listing.images.count > 1 %}
+                                    <button class="carousel-control-prev" type="button"
+                                            data-bs-target="#carousel-{{ listing.id }}" data-bs-slide="prev">
+                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Previous</span>
+                                    </button>
+                                    <button class="carousel-control-next" type="button"
+                                            data-bs-target="#carousel-{{ listing.id }}" data-bs-slide="next">
+                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Next</span>
+                                    </button>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <img src="{% static 'profiles/default_listing.jpg' %}" class="card-img-top" alt="No Image"
+                                 style="height: 200px; object-fit: cover;">
+                        {% endif %}
+
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title text-primary">{{ listing.title }}</h5>
+                            <p class="card-text"><strong>Price:</strong> <span
+                                    class="text-success">${{ listing.price }}</span></p>
+                            <p class="card-text"><strong>Address:</strong>
+                                <a href="https://www.google.com/maps/search/?q={{ listing.address|urlencode }} {{ listing.location|urlencode }}"
+                                   target="_blank">
+                                    {{ listing.address }}
+                                </a>
+                            </p>
+
+                            <div class="mt-auto">
+                                <p class="card-text"><strong>Available:</strong> {{ listing.available_from }}
+                                    - {{ listing.available_until }}</p>
+                                <a href="{% url 'listing_detail' listing.id %}" class="btn btn-outline-primary w-100">View
+                                    Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted text-center">No listings available.</p>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

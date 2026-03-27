@@ -1,0 +1,33 @@
+<h3>Received Messages</h3>
+{% for message in received_messages %}
+    <div class="card mb-2">
+        <div class="card-body">
+            <p><strong>From:</strong> {{ message.sender.username }}</p>
+            <p><a href="{% url 'message_detail' message.id %}">{{ message.content|truncatewords:10 }}</a></p>
+
+            <form method="POST" action="{% url 'delete_message' message.id %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">🗑 Delete</button>
+            </form>
+        </div>
+    </div>
+{% empty %}
+    <p>No received messages.</p>
+{% endfor %}
+
+<h3 class="mt-4">Sent Messages</h3>
+{% for message in sent_messages %}
+    <div class="card mb-2">
+        <div class="card-body">
+            <p><strong>To:</strong> {{ message.receiver.username }}</p>
+            <p><a href="{% url 'message_detail' message.id %}">{{ message.content|truncatewords:10 }}</a></p>
+
+            <form method="POST" action="{% url 'delete_message' message.id %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">🗑 Delete</button>
+            </form>
+        </div>
+    </div>
+{% empty %}
+    <p>No sent messages.</p>
+{% endfor %}

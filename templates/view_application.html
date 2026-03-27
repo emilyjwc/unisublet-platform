@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="container mt-4">
+        <h2>Application Details</h2>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Listing:
+                    <a href="{% url 'listing_detail' application.listing.id %}">
+                        {{ application.listing.title }}
+                    </a>
+                </h5>
+                <p class="card-text">
+                    <strong>Applicant:</strong> {{ application.user.username }}<br>
+                    <strong>Status:</strong> {{ application.status }}<br>
+                    <strong>Preferred Dates:</strong> {{ application.preferred_start_date }}
+                    → {{ application.preferred_end_date }}<br>
+                    <strong>Applied On:</strong> {{ application.applied_on }}
+                </p>
+                <hr>
+                <h6>Message</h6>
+                <p>{{ application.message }}</p>
+            </div>
+        </div>
+
+        <a href="{% url 'user_applications' %}" class="btn btn-outline-secondary">← Back to My Applications</a>
+    </div>
+{% endblock %}

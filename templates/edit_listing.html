@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h3 class="card-title text-center mb-4">📝 Edit Sublease Listing</h3>
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <!-- Render the form -->
+                        {{ form.as_p }}
+
+                        <!-- Add file upload for images -->
+                        <label for="images">Upload Images</label>
+                        <p class="text-muted mt-2" style="font-size: 0.9rem;">You can upload multiple images by
+                            selecting more than one file.</p>
+                        <input type="file" name="images" multiple class="form-control">
+
+                        <div class="d-grid gap-2 mt-3">
+                            <button type="submit" class="btn btn-primary">Update Listing</button>
+                            <a href="{% url 'my_listings' %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

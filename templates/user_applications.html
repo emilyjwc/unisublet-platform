@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h2>My Applications</h2>
+
+    {% if applications %}
+        <ul class="list-group">
+            {% for application in applications %}
+                <li class="list-group-item">
+                    <h5>
+                        <a href="{% url 'listing_detail' application.listing.id %}" class="text-decoration-none">
+                            {{ application.listing.title }}
+                        </a>
+                    </h5>
+                    <p><strong>Status:</strong>
+                        {% if application.status == "Pending" %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        {% elif application.status == "Accepted" %}
+                            <span class="badge bg-success">Accepted</span>
+                        {% else %}
+                            <span class="badge bg-danger">Rejected</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Applied on:</strong> {{ application.applied_on }}</p>
+                    <a href="{% url 'view_application' application.id %}" class="btn btn-sm btn-outline-info">View
+                        Details</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="alert alert-info">You haven't applied for any listings yet.</div>
+    {% endif %}
+
+    <a href="{% url 'home' %}" class="btn btn-secondary mt-4">← Back to Home</a>
+{% endblock %}

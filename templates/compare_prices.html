@@ -1,0 +1,34 @@
+<!-- compare_prices.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="container mt-4">
+        <h2>Price Comparison for {{ listing.title }}</h2>
+
+        <p>Here are the prices for similar listings:</p>
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Price</th>
+                <th>Location</th>
+                <th>Available From</th>
+                <th>Available Until</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for listing in listings %}
+                <tr>
+                    <td>${{ listing.price }}</td>
+                    <td>{{ listing.location }}</td>
+                    <td>{{ listing.available_from }}</td>
+                    <td>{{ listing.available_until }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="4">No similar listings available for comparison.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

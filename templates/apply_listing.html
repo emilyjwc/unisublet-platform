@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="container">
+        <h2>Apply for {{ listing.title }}</h2>
+        <p><strong>Location:</strong> {{ listing.location }}</p>
+        <p><strong>Price:</strong> <span class="text-success">${{ listing.price }}</span></p>
+        <p><strong>Available:</strong> {{ listing.available_from }} - {{ listing.available_until }}</p>
+
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            <div class="mb-3">
+                {{ form.preferred_start_date.label_tag }}
+                {{ form.preferred_start_date }}
+                {{ form.preferred_start_date.errors }}
+            </div>
+
+            <div class="mb-3">
+                {{ form.preferred_end_date.label_tag }}
+                {{ form.preferred_end_date }}
+                {{ form.preferred_end_date.errors }}
+            </div>
+
+            <div class="mb-3">
+                {{ form.message.label_tag }}
+                {{ form.message }}
+                {{ form.message.errors }}
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Application</button>
+        </form>
+
+        <a href="{% url 'listing_detail' listing.id %}" class="btn btn-secondary mt-3">Cancel</a>
+    </div>
+{% endblock %}

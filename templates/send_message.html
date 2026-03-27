@@ -1,0 +1,15 @@
+<!-- send_message.html - Form for sending messages to listing owners -->
+{% extends 'base.html' %}
+
+{% block content %}
+    <h2>Send a Message to {{ listing.user.username }}</h2>
+    <p><strong>Listing:</strong> {{ listing.title }}</p>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Send Message</button>
+    </form>
+    <br>
+    <a href="{% url 'listing_detail' listing.id %}" class="btn btn-secondary">Cancel</a>
+{% endblock %}
