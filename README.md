@@ -58,7 +58,3 @@ Then open `http://127.0.0.1:8000` in your browser.
 | Alice    | alice123alice123   | Regular user |
 | Emily    | emily123emily123   | Regular user (has saved listings) |
 | Peter    | peter123peter123   | Regular user (has sent messages) |
-
-## Author
-
-Emily Chang — [LinkedIn](https://linkedin.com/in/emilyjwchang) · [Portfolio](https://emilychang.netlify.app)
